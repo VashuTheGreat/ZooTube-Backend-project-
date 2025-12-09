@@ -23,7 +23,7 @@ const videoSchema=new mongoose.Schema({
     },
    
     title:{
-        type:String, //cloudanary url
+        type:String, 
         required:true,
 
     },
@@ -41,7 +41,7 @@ const videoSchema=new mongoose.Schema({
         type:Number,
         default:0
     },
-    isPublic:{
+    isPublished:{
         type:Boolean,
         default:true
 
@@ -52,7 +52,7 @@ const videoSchema=new mongoose.Schema({
 
 
 
-videoSchema.plugin(mongooseAggregatePaginate)
+// videoSchema.plugin(mongooseAggregatePaginate)
 
 const Video=mongoose.model("Video",videoSchema);
 

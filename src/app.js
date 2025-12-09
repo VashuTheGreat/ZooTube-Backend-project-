@@ -1,5 +1,6 @@
 import express from 'express'
 import cors from 'cors'
+import errorHandler from './middlewares/err.middleware.js';
 import cookieParser from "cookie-parser"
 
 const app=express();
@@ -13,6 +14,25 @@ app.use(express.json({limit:"16kb"})) // asa no ho ki kitne bhi json bhej de
 app.use(express.static("public"))
 
 
+
+
+// routes import
+
+import userRouter from "./routes/user.routes.js"
+import videoRouter from "./routes/video.routes.js"
+import tweetRouter from "./routes/tweet.routes.js"
+import subscriptionRouter from "./routes/subscription.routes.js"
+import commentRouter from "./routes/comments.routes.js"
+import likesRouter from "./routes/likes.routes.js"
+app.use("/api/v1/users",userRouter)
+app.use("/api/v1/videos",videoRouter)
+app.use("/api/v1/tweets",tweetRouter)
+app.use("/api/v1/subscriptions",subscriptionRouter)
+app.use("/api/v1/comments",commentRouter)
+app.use("/api/v1/likes",likesRouter)
+
+
+app.use(errorHandler)
 app.use("/",(req,res)=>{
     res.status(200).json({message:"Hello World"})
 })
