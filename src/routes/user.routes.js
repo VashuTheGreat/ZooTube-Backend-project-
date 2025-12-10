@@ -1,5 +1,5 @@
 import { Router } from "express";
-import {registerUser,loginUser,logout, changePassword, getCurrentUser, updateUserCoverImage,updateAccountDetails,updateUserAvatar,getUserChannelProfile,getWatchHistory} from "../controllers/user.controller.js";
+import {registerUser,loginUser,logout, changePassword, getCurrentUser, updateUserCoverImage,updateAccountDetails,updateUserAvatar,getUserChannelProfile,getWatchHistory,addWatchHistory,refreshAccessToken} from "../controllers/user.controller.js";
 import {userValidatorLogin,userValidatorRegister} from "../middlewares/user.req.validator.js";
 import {verifyJWT} from "../middlewares/auth.middleware.js"
 import { upload } from "../middlewares/multer.middleware.js";
@@ -8,10 +8,11 @@ const router=Router();
 router.route("/register").post(upload.fields([
     {
         name:"avatar",
-        
+        maxCount:1
     },
     {
-        name:"coverImage"
+        name:"coverImage",
+        maxCount:1
     }
 ]),userValidatorRegister,registerUser)
 
@@ -27,6 +28,7 @@ router.route("/updateavatar").post(
   upload.fields([
     {
         name:"avatar",
+        maxCount:1
         
     }
 ]),
@@ -37,15 +39,19 @@ router.route("/updatecoverimage").post(
   verifyJWT,
   upload.fields([
     {
-        name:"coverImage"
+        name:"coverImage",
+        maxCount:1
     }
 ]),
   updateUserCoverImage
 );
 
+router.route("/addwatchhistory").post(verifyJWT,addWatchHistory)
+
 
 router.route("/getuserchannelprofile").get(verifyJWT,getUserChannelProfile)
 router.route("/getwatchhistory").get(verifyJWT,getWatchHistory)
+router.route("/refreshaccesstoken").get(refreshAccessToken)
 
 
 

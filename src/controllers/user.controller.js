@@ -2,7 +2,7 @@ import asyncHandler from '../utils/asyncHandler.js'
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import User from '../models/user.model.js';
-import uploadOnCloudinary from '../utils/cloudnary.js';
+import {uploadOnCloudinary,deleteOnCloudinary} from '../utils/cloudnary.js';
 import jwt from "jsonwebtoken"
 
 
@@ -248,6 +248,7 @@ const updateUserAvatar=asyncHandler(async (req,res)=>{
         {new:true}
     ).select("-password -refreshToken");
 
+    if(req.user.avatar) await deleteOnCloudinary(req.user.avatar);
 
     res.status(200).json(new ApiResponse(200,user,"user Avatar updated"))
 });
@@ -273,7 +274,7 @@ const updateUserCoverImage=asyncHandler(async (req,res)=>{
         {new:true}
     ).select("-password -refreshToken");
 
-
+if(req.user.coverImage) await deleteOnCloudinary(req.user.coverImage);
     res.status(200).json(new ApiResponse(200,user,"user coverImage updated"))
 });
 
@@ -405,4 +406,14 @@ const getWatchHistory = asyncHandler(async(req, res) => {
     )
 })
 
-export {registerUser,loginUser,logout,changePassword,getCurrentUser,updateAccountDetails,updateUserAvatar,updateUserCoverImage,getUserChannelProfile,getWatchHistory};
+const addWatchHistory=asyncHandler(async(req,res)=>{
+    const {videoId}=req.body;
+    const user=await User.findById(req.user._id);
+    if(!user) throw new ApiError(404,"User not found");
+    user.watchHistory.push(videoId);
+    await user.save({validateBeforeSave:false});
+    return res.status(200)
+    .json(new ApiResponse(200,user.watchHistory,"Watch history added successfully"))
+})
+
+export {registerUser,loginUser,logout,changePassword,getCurrentUser,updateAccountDetails,updateUserAvatar,updateUserCoverImage,getUserChannelProfile,getWatchHistory,addWatchHistory,refreshAccessToken};

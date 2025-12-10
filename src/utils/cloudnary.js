@@ -32,4 +32,16 @@ async function uploadOnCloudinary(localFilePath) {
     }
 }
 
-export default uploadOnCloudinary;
+
+async function deleteOnCloudinary(url){
+    const public_id=url.split("/").pop().split(".").shift();
+    try{
+        await cloudinary.uploader.destroy(public_id);
+        console.log("file deleted ",public_id);
+    }
+    catch(e){
+        console.log("Cloudinary delete error:",e);
+    }
+}
+
+export {uploadOnCloudinary,deleteOnCloudinary};

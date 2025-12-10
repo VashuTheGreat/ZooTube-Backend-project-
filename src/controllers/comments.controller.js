@@ -2,13 +2,12 @@ import asyncHandler from "../utils/asyncHandler.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import Comment from "../models/comments.model.js";
-import uploadOnCloudinary from "../utils/cloudnary.js";
-import jwt from "jsonwebtoken"
-import mongoose from "mongoose"
+
 
 
 const addComment=asyncHandler(async(req,res)=>{
-    const {content,video_id,owner_id}=req.body;
+    const owner_id=req.user?._id
+    const {content,video_id}=req.body;
     if (!content||!video_id||!owner_id) throw new ApiError(400,"Invalid Request");
 
     const comment=await Comment.create({

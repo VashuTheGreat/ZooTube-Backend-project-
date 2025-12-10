@@ -2,7 +2,7 @@ import asyncHandler from '../utils/asyncHandler.js'
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import Video from '../models/video.model.js';
-import uploadOnCloudinary from '../utils/cloudnary.js';
+import {uploadOnCloudinary,deleteOnCloudinary} from '../utils/cloudnary.js';
 import jwt from "jsonwebtoken"
 import mongoose from "mongoose"
 
@@ -57,6 +57,8 @@ const deleteVideo=asyncHandler(async (req,res)=>{
     if (!video){
         throw new ApiError(404,"Video not found")
     }
+    if(video.videoFile) await deleteOnCloudinary(video.videoFile);
+    if(video.thumbnail) await deleteOnCloudinary(video.thumbnail);
     return res.status(200).json(new ApiResponse(200,video,"Video deleted successfully"))
 })
 
@@ -155,6 +157,8 @@ const updateVideoThumbnail=asyncHandler(async (req,res)=>{
     if (!video){
         throw new ApiError(404,"Video not found")
     }
+    if(video.thumbnail) await deleteOnCloudinary(video.thumbnail);
+
     const thumbnail_result=await uploadOnCloudinary(thumbnailFileLocalPath);
     video.thumbnail=thumbnail_result?.url;
     await video.save();

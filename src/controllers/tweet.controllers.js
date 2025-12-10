@@ -2,8 +2,7 @@ import asyncHandler from '../utils/asyncHandler.js'
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import Tweet from '../models/tweets.model.js';
-import uploadOnCloudinary from '../utils/cloudnary.js';
-import jwt from "jsonwebtoken"
+
 import mongoose from "mongoose"
 
 const createTweet=asyncHandler(async(req,res)=>{
