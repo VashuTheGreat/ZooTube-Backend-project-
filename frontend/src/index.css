@@ -76,19 +76,21 @@ body {
 .search-bar {
   display: flex;
   align-items: center;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
-  padding: 8px 16px;
-  width: 400px;
+  gap: 0.5rem;
+  width: 500px;
+}
+
+.search-bar > div {
+  position: relative;
+  flex: 1;
 }
 
 .search-bar input {
+  width: 100%;
   background: transparent;
   border: none;
   color: var(--text-primary);
-  margin-left: 10px;
-  flex: 1;
+  padding-left: 10px;
   outline: none;
 }
 

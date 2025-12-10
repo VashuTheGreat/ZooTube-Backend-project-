@@ -5,6 +5,7 @@ import { userAPI } from '../utils/api';
 
 const Navbar = () => {
   const [user, setUser] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -40,6 +41,13 @@ const Navbar = () => {
     }
   };
 
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
   return (
     <nav className="navbar">
       <div className="nav-left">
@@ -50,10 +58,43 @@ const Navbar = () => {
       </div>
       
       <div className="nav-center">
-        <div className="search-bar">
-          <Search size={20} className="search-icon" />
-          <input type="text" placeholder="Search" />
-        </div>
+        <form onSubmit={handleSearch} className="search-bar" style={{ display: 'flex', gap: '0.5rem' }}>
+          <div style={{ 
+            position: 'relative', 
+            flex: 1,
+            background: '#222',
+            borderRadius: '20px',
+            border: '1px solid #333',
+            padding: '8px 16px',
+            display: 'flex',
+            alignItems: 'center'
+          }}>
+            <Search size={20} className="search-icon" style={{ color: '#888', marginRight: '10px' }} />
+            <input 
+              type="text" 
+              placeholder="Search videos..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <button 
+            type="submit"
+            style={{
+              padding: '0.6rem 1.5rem',
+              background: '#3ea6ff',
+              border: 'none',
+              borderRadius: '4px',
+              color: '#fff',
+              fontWeight: '600',
+              cursor: 'pointer',
+              transition: 'background 0.2s'
+            }}
+            onMouseEnter={(e) => e.target.style.background = '#2d8fe0'}
+            onMouseLeave={(e) => e.target.style.background = '#3ea6ff'}
+          >
+            Search
+          </button>
+        </form>
       </div>
       
       <div className="nav-right">

@@ -9,6 +9,7 @@ import History from "./pages/History";
 import LikedVideos from "./pages/LikedVideos";
 import Channel from "./pages/Channel";
 import Studio from "./pages/Studio";
+import Search from "./pages/Search";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
         <Route path="/liked-videos" element={<LikedVideos />} />
         <Route path="/channel/:username" element={<Channel />} />
         <Route path="/studio" element={<Studio />} />
+        <Route path="/search" element={<Search />} />
 
         {/* Catch all route */}
         <Route path="*" element={<Home />} />

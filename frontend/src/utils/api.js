@@ -385,4 +385,15 @@ export const likesAPI = {
   },
 };
 
+// Search API endpoints
+export const searchAPI = {
+  // Search videos
+  search: async (query) => {
+    const response = await api.get('/search/search', {
+      params: { query }
+    });
+    return response.data;
+  },
+};
+
 export default api;
