@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { registerVideo,getUserVideos,getAllVideos,getVideoById,updateVideo,deleteVideo,toggleispublic,updateVideoThumbnail } from "../controllers/video.controller.js";
+import { registerVideo,getUserVideos,getUserVideosByUsername,getAllVideos,getVideoById,updateVideo,deleteVideo,toggleispublic,updateVideoThumbnail } from "../controllers/video.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 const router=Router();
@@ -26,21 +26,30 @@ router.route("/getvideo").get(
 router.route("/getallvideos").get(
     getAllVideos
 );
+
+router.route("/getvideobyusername").get(
+    getUserVideosByUsername
+);
+
 router.route("/getvideoById").get(
     getVideoById
 );
+
 router.route("/updateVideo").put(
     verifyJWT,
     updateVideo
 );
+
 router.route("/deleteVideo").delete(
     verifyJWT,
     deleteVideo
 );
+
 router.route("/toggleispublic").put(
     verifyJWT,
     toggleispublic
 );
+
 router.route("/updateVideoThumbnail").put(
     upload.fields([
         {

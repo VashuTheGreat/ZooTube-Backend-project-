@@ -6,7 +6,8 @@ import cookieParser from "cookie-parser"
 const app=express();
 
 app.use(cors({
-    origin:process.env.CORS_ORIGIN,credentials:true
+    origin:['http://localhost:5173','http://localhost:5174']
+    ,credentials:true
 }));
 app.use(cookieParser())
 app.use(express.urlencoded({extended:true,limit:"16kb"}))// extended true bole to or obj ke under obj de pate h and ye url me jo data hota h usko deta h

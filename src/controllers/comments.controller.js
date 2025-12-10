@@ -2,7 +2,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import Comment from "../models/comments.model.js";
-
+import mongoose from "mongoose";
 
 
 const addComment=asyncHandler(async(req,res)=>{
@@ -40,6 +40,49 @@ const deleteComment=asyncHandler(async(req,res)=>{
     return res.status(200).json(new ApiResponse(200,comment,"Comment deleted successfully"))
 })
 
+const getVideoComments=asyncHandler(async(req,res)=>{
+    const {videoId}=req.query;
+    if (!videoId) throw new ApiError(400,"Video ID is required");
 
-export {addComment,updateComment,deleteComment};
+    const comments=await Comment.aggregate([
+        {
+            $match:{
+                video:new mongoose.Types.ObjectId(videoId)
+            }
+        },
+        {
+            $lookup:{
+                from:"users",
+                localField:"owner",
+                foreignField:"_id",
+                as:"owner",
+                pipeline:[
+                    {
+                        $project:{
+                            fullName:1,
+                            username:1,
+                            avatar:1
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            $addFields:{
+                owner:{
+                    $first:"$owner"
+                }
+            }
+        },
+        {
+            $sort:{createdAt:-1}
+        }
+    ]);
+
+    return res.status(200).json(new ApiResponse(200,comments,"Comments fetched successfully"));
+})
+
+
+export {addComment,updateComment,deleteComment,getVideoComments};
+
 

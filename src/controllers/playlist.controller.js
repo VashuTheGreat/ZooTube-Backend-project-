@@ -1,19 +1,28 @@
 import Playlist from "../models/playlists.model.js";
+import User from "../models/user.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 
 const createPlaylist = asyncHandler(async (req, res) => {
     const { name, description } = req.body;
-    if (!name?.trim() || !description?.trim()) throw new ApiError(400, "name and description are required");
+    const owner_id = req.user?._id;
+    
+    if (!name || typeof name !== 'string' || name.trim() === '') {
+        throw new ApiError(400, "Playlist name is required");
+    }
+    
+    if (!owner_id) {
+        throw new ApiError(400, "User not authenticated");
+    }
 
     const playlist = await Playlist.create({
-        name,
-        description,
-        owner: req.user?._id
+        name: name.trim(),
+        description: typeof description === 'string' ? description.trim() : "",
+        owner: owner_id
     });
 
-    return res.status(200).json(new ApiResponse(200, playlist, "playlist created"));
+    return res.status(201).json(new ApiResponse(201, playlist, "Playlist created successfully"));
 });
 
 const getUserPlaylists = asyncHandler(async (req, res) => {
@@ -63,8 +72,7 @@ const deletePlaylist = asyncHandler(async (req, res) => {
 });
 
 const updatePlaylist = asyncHandler(async (req, res) => {
-    const { playlistId } = req.body;
-    const { name, description } = req.body;
+    const { playlistId, name, description } = req.body;
     const playlist = await Playlist.findByIdAndUpdate(
         playlistId,
         { $set: { name, description } },
@@ -74,9 +82,22 @@ const updatePlaylist = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, playlist, "playlist updated"));
 });
 
+const getPlaylistsByUsername = asyncHandler(async (req, res) => {
+    const { username } = req.query;
+    
+    if (!username) throw new ApiError(400, "username is required");
+
+    const user = await User.findOne({ username: username.toLowerCase() });
+    if (!user) throw new ApiError(404, "User not found");
+
+    const playlists = await Playlist.find({ owner: user._id }).populate("videos");
+    return res.status(200).json(new ApiResponse(200, playlists, "User playlists fetched"));
+});
+
 export {
     createPlaylist,
     getUserPlaylists,
+    getPlaylistsByUsername,
     getPlaylistById,
     addVideoToPlaylist,
     removeVideoFromPlaylist,

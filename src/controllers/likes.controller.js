@@ -2,6 +2,8 @@ import Like from "../models/likes.model.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
+import Video from "../models/video.model.js";
+import mongoose from "mongoose";
 
 
 const toggleVideoLike = asyncHandler(async (req, res) => {
@@ -44,33 +46,19 @@ const toggleTweetLike = asyncHandler(async (req, res) => {
     //TODO: toggle like on tweet
 }
 )
-
 const getLikedVideos = asyncHandler(async (req, res) => {
-// const likedVideos = await Like.aggregate([
-//     {
-//         $match: {
-//             likedBy: new mongoose.Types.ObjectId(req.user._id) // convert to ObjectId
-//         }
-//     },
-//     {
-//         $lookup: {
-//             from: "videos",
-//             localField: "video",
-//             foreignField: "_id",
-//             as: "videoDetails"
-//         }
-//     },
-//     { $unwind: "$videoDetails" },
-//     { $replaceRoot: { newRoot: "$videoDetails" } }
-// ]);
-const likes = await Like.find({
-    likedBy: req.user._id,
-    video: { $exists: true } // sirf wo jisme video field hai
+    const likedVideos = await Like.find({
+        likedBy: req.user._id,
+        video: { $exists: true, $ne: null }
+    });
+
+    console.log(likedVideos)
+    const videos = await Video.find({
+        _id: { $in: likedVideos.map(like => like.video) }
+    })
+    console.log(videos)
+    return res.status(200).json(new ApiResponse(200, videos, "Liked videos found"));
 });
-    // const likedVideos=await Video.find({_id:{$in:likes.map(like=>like.video)}})
-    return res.status(200).json(new ApiResponse(200,likes,"Liked videos found"))
-    //TODO: get all liked videos
-})
 
 export {
     toggleCommentLike,

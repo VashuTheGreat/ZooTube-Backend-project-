@@ -5,6 +5,7 @@ import Video from '../models/video.model.js';
 import {uploadOnCloudinary,deleteOnCloudinary} from '../utils/cloudnary.js';
 import jwt from "jsonwebtoken"
 import mongoose from "mongoose"
+import User from "../models/user.model.js";
 
 const registerVideo=asyncHandler(async (req,res)=>{
     console.log(req.files)
@@ -92,6 +93,30 @@ const getUserVideos=asyncHandler(async (req,res)=>{
         },
         {
             $limit:to - from +1
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "owner",
+                foreignField: "_id",
+                as: "owner",
+                pipeline: [
+                    {
+                        $project: {
+                            fullName: 1,
+                            username: 1,
+                            avatar: 1
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            $addFields: {
+                owner: {
+                    $first: "$owner"
+                }
+            }
         }
     ]);
 
@@ -110,7 +135,22 @@ const getVideoById=asyncHandler(async (req,res)=>{
     return res.status(200).json(new ApiResponse(200,video,"Video fetched successfully"))
 })
 
+const getUserVideosByUsername = asyncHandler(async (req, res) => {
+    const { username } = req.query;
+    
+    if (!username) throw new ApiError(400, "username is required");
 
+    // Find user by username
+    const user = await User.findOne({ username: username.toLowerCase() });
+    if (!user) throw new ApiError(404, "User not found");
+
+    // Fetch videos for this user
+    const videos_details = await Video.find({ owner: user._id, isPublished: true })
+        .populate('owner', 'fullName username avatar')
+        .sort({ createdAt: -1 });
+
+    res.status(200).json(new ApiResponse(200, videos_details, "User videos fetched"));
+});
 
 const getAllVideos=asyncHandler(async (req,res)=>{
     // firstly take user id from req
@@ -126,24 +166,49 @@ const getAllVideos=asyncHandler(async (req,res)=>{
 
 
     // wo videos jo sirf user_id ki ho
-    const videos_details=await Video.aggregate([
-        {
-           $match:{
-            owner:new mongoose.Types.ObjectId(user_id)
+    // const videos_details=await Video.aggregate([
+    //     {
+    //        $match:{
+    //         owner:new mongoose.Types.ObjectId(user_id)
 
-           },
-        },
-        {
-           $sort:{createdAt:-1}
-        },
-        {
-            $skip:from
-        },
-        {
-            $limit:to - from +1
-        }
-    ]);
+    //        },
+    //     },
+    //     {
+    //        $sort:{createdAt:-1}
+    //     },
+    //     {
+    //         $skip:from
+    //     },
+    //     {
+    //         $limit:to - from +1
+    //     },
+    //     {
+    //         $lookup: {
+    //             from: "users",
+    //             localField: "owner",
+    //             foreignField: "_id",
+    //             as: "owner",
+    //             pipeline: [
+    //                 {
+    //                     $project: {
+    //                         fullName: 1,
+    //                         username: 1,
+    //                         avatar: 1
+    //                     }
+    //                 }
+    //             ]
+    //         }
+    //     },
+    //     {
+    //         $addFields: {
+    //             owner: {
+    //                 $first: "$owner"
+    //             }
+    //         }
+    //     }
+    // ]);
 
+    const videos_details = await Video.find({ isPublished: true }).populate('owner', 'fullName username avatar').sort({ createdAt: -1 }).limit(100);
 console.log(videos_details)
     res.status(200).json(new ApiResponse(200,videos_details,"videos fetched "))
 
@@ -176,4 +241,4 @@ const toggleispublic=asyncHandler(async (req,res)=>{
 })
 
 
-export {registerVideo,updateVideo,deleteVideo,getUserVideos,getVideoById,getAllVideos,updateVideoThumbnail,toggleispublic};
+export {registerVideo,updateVideo,deleteVideo,getUserVideos,getUserVideosByUsername,getVideoById,getAllVideos,updateVideoThumbnail,toggleispublic};
