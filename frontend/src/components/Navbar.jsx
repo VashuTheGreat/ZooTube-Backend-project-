@@ -32,13 +32,28 @@ const Navbar = () => {
 
   const handleLogout = async () => {
     try {
-      await userAPI.logout();
-      localStorage.removeItem('user');
-      setUser(null);
-      navigate('/login');
+      // Call logout API endpoint first
+      const logoutResponse = await fetch('http://localhost:8000/logout', {
+        method: 'GET',
+        credentials: 'include',
+      });
+      
+      if (!logoutResponse.ok) {
+        console.error('Logout API returned error:', logoutResponse.status);
+      }
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('Logout API request failed:', error);
     }
+    
+    // Clear all local storage
+    localStorage.removeItem('user');
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    localStorage.clear(); // Clear everything to be safe
+    
+    // Reset user state and navigate
+    setUser(null);
+    navigate('/login', { replace: true });
   };
 
   const handleSearch = (e) => {
