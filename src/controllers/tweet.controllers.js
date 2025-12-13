@@ -54,7 +54,7 @@ const getTweet=asyncHandler(async(req,res)=>{
             $skip:from
         },
         {
-            $limit:to - from +1
+            $limit:to - from +1 // adding limit from to 
         }
     ]);
 
@@ -75,7 +75,7 @@ const getTweetById=asyncHandler(async (req,res)=>{
     return res.status(200).json(new ApiResponse(200,tweet,"Tweet fetched successfully"))
 })
 
-
+// geting users all tweets by user_id
 const getAllTweets=asyncHandler(async (req,res)=>{
     // firstly take user id from req
     // aggreation to fetch the videos from n number to m

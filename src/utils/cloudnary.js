@@ -1,3 +1,5 @@
+
+
 import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
 
@@ -6,6 +8,8 @@ cloudinary.config({
     api_key: process.env.API_KEY,
     api_secret: process.env.API_SECRET
 });
+
+
 
 async function uploadOnCloudinary(localFilePath) {
     try {
@@ -36,7 +40,7 @@ async function uploadOnCloudinary(localFilePath) {
 async function deleteOnCloudinary(url){
     const public_id=url.split("/").pop().split(".").shift();
     try{
-        await cloudinary.uploader.destroy(public_id);
+        await cloudinary.uploader.destroy(public_id); // deleting though public id at the end of url.jpg or url=ihi/public_id.extention
         console.log("file deleted ",public_id);
     }
     catch(e){

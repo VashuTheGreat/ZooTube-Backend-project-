@@ -47,18 +47,18 @@ const userSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // Pre-save hook
-userSchema.pre("save", async function () {
+userSchema.pre("save", async function () { // before saving it runs this
     if (this.isModified("password")) {
         this.password = await bcrypt.hash(this.password, 10);
     }
 });
 
 // Methods
-userSchema.methods.isPasswordCorrect = async function (password) {
+userSchema.methods.isPasswordCorrect = async function (password) { // inbuild user method  to check isPasswordCorrect
     return await bcrypt.compare(password, this.password);
 };
 
-userSchema.methods.generateAccessToken = function () {
+userSchema.methods.generateAccessToken = function () {  // inbuild user method
     return jwt.sign(
         {
             _id: this._id,
@@ -71,7 +71,7 @@ userSchema.methods.generateAccessToken = function () {
     );
 };
 
-userSchema.methods.generateRefreshToken = function () {
+userSchema.methods.generateRefreshToken = function () {   // inbuild user method
     return jwt.sign(
         {
             _id: this._id,

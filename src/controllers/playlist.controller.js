@@ -29,7 +29,7 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
     const { userId } = req.query;
     if (!userId) throw new ApiError(400, "userId is required");
 
-    const playlists = await Playlist.find({ owner: userId }).populate("videos");
+    const playlists = await Playlist.find({ owner: userId }).populate("videos"); // whever the video model is fill actual video instead of just video id
     return res.status(200).json(new ApiResponse(200, playlists, "user playlists"));
 });
 
@@ -46,9 +46,9 @@ const addVideoToPlaylist = asyncHandler(async (req, res) => {
     const { playlistId, videoId } = req.body;
     const playlist = await Playlist.findByIdAndUpdate(
         playlistId,
-        { $addToSet: { videos: videoId } },
+        { $addToSet: { videos: videoId } }, // append
         { new: true }
-    ).populate("videos");
+    ).populate("videos"); // return populated model
     if (!playlist) throw new ApiError(404, "playlist not found");
     return res.status(200).json(new ApiResponse(200, playlist, "playlist video added"));
 });
@@ -57,7 +57,7 @@ const removeVideoFromPlaylist = asyncHandler(async (req, res) => {
     const { playlistId, videoId } = req.body;
     const playlist = await Playlist.findByIdAndUpdate(
         playlistId,
-        { $pull: { videos: videoId } },
+        { $pull: { videos: videoId } }, // pull means pop out this
         { new: true }
     ).populate("videos");
     if (!playlist) throw new ApiError(404, "playlist not found");

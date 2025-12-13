@@ -10,7 +10,7 @@ import jwt from "jsonwebtoken"
 
 const token_option={ httpOnly: true,secure:true };
 
-
+// generating refresh tokens
 const generateAccessRefereshToken=async (user)=>{
      const refreshToken = await user.generateRefreshToken();
     const accessToken = await user.generateAccessToken();
@@ -66,7 +66,7 @@ const registerUser = asyncHandler(async (req, res) => {
     });
 
     
-    const user_created = await User.findById(user._id).select("-password -refreshToken");
+    const user_created = await User.findById(user._id).select("-password -refreshToken"); // take out all the data except password and refreshToken
 
     
 
@@ -104,7 +104,7 @@ const loginUser = asyncHandler(async (req, res) => {
      user.refreshToken = refreshToken; 
 
 
-    await user.save({validateBeforeSave:false});
+    await user.save({validateBeforeSave:false}); // just save only one field need not to validate every field
 
 
 
@@ -145,7 +145,7 @@ const logout=asyncHandler(async (req,res)=>{
     .json(new ApiResponse(200,"user logged Out successfully"))
 })
 
-
+// if token expire frontend one can hit req to it and refresh token new AccessToken
 const refreshAccessToken=asyncHandler(async (req,res)=>{
 
     const incommingRefreshToken=req.cookies.refreshToken||req.body.refreshToken;
@@ -219,7 +219,7 @@ const updateAccountDetails=asyncHandler( async (req,res)=>{
                 email
             }
         },
-        {new:true}
+        {new:true} // returns the updated model
 
 
     ).select("-password")
@@ -248,7 +248,7 @@ const updateUserAvatar=asyncHandler(async (req,res)=>{
         {new:true}
     ).select("-password -refreshToken");
 
-    if(req.user.avatar) await deleteOnCloudinary(req.user.avatar);
+    if(req.user.avatar) await deleteOnCloudinary(req.user.avatar); // deletes image by url
 
     res.status(200).json(new ApiResponse(200,user,"user Avatar updated"))
 });
@@ -289,12 +289,12 @@ const getUserChannelProfile=asyncHandler(async (req,res)=>{
 
     const channel=await User.aggregate([
         {
-            $match:{
+            $match:{ // just like select * where username is username
                 username:username?.trim().toLowerCase()
             }
         },
         {
-            $lookup:{
+            $lookup:{ // merge data go to subscription model match _id field with channel and take out data as subscribers
                 from:"subscriptions",
                 localField:"_id",
                 foreignField:"channel",
@@ -310,15 +310,15 @@ const getUserChannelProfile=asyncHandler(async (req,res)=>{
             }
         },
         {
-            $addFields:{
+            $addFields:{ // add a new field in the data 
                 subscribersCount:{
-                    $size:"$subscribers"
+                    $size:"$subscribers" // adding subscriber count field
                 },
                 channelSubscribedToCount:{
-                    $size:"$subscribedTo"
+                    $size:"$subscribedTo" // adding subscribedTo count field
                 },
                 isSubscribed:{
-                    $cond:{
+                    $cond:{ // if  the current user._id is equal to subscribers.subscriber then it means subscribed 
                         if:{$in:[req.user?._id,"$subscribers.subscriber"]},
                         then:true,
                         else:false
@@ -327,7 +327,7 @@ const getUserChannelProfile=asyncHandler(async (req,res)=>{
             }
         },
         {
-            $project:{
+            $project:{  // selecting only required fields
                 fullName:1,
                 username:1,
                 subscribersCount:1,

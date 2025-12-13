@@ -4,7 +4,7 @@ import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import validator from "validator"
 
-
+// validating user data correct written or not
 
 const userValidatorRegister=asyncHandler( (req,res,next)=> {
 

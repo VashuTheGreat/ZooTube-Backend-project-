@@ -5,6 +5,8 @@ import Video from "../models/video.model.js";
 import mongoose from "mongoose";
 import axios from "axios";
 
+
+// python recommender giving list of youtube videos ids
 const search = asyncHandler(async (req, res) => {
     const { query } = req.query;
     console.log("Search query received:", query);

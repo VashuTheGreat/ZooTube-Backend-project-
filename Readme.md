@@ -2,7 +2,7 @@
 
 A full-stack social media platform combining video sharing (YouTube-like) and microblogging (Twitter-like) features, with an intelligent video recommendation system powered by machine learning.
 
-# Thanks to Mr.Hitesh Chaudary Sir for the guidance and support.
+# Thanks to Mr.Hitesh Chaudary Sir (chai aur code) for the guidance and support.
 [View youtube playlist](https://www.youtube.com/watch?v=EH3vGeqeIAo&list=PLu71SKxNbfoBGh_8p_NS-ZAh6v7HhYqHW)
 
 
